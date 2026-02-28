@@ -1,0 +1,39 @@
+{
+  "name": "Samrudhi Highway Safety",
+  "short_name": "Samrudhi",
+  "description": "Complete safety companion for Samrudhi Mumbai-Nagpur Expressway — SOS, Speed, GPS, Weather",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06090F",
+  "theme_color": "#FF6B00",
+  "categories": ["navigation", "utilities", "travel"],
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='80' fill='%23FF6B00'/><text y='380' font-size='340' text-anchor='middle' x='256'>🛣️</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Emergency SOS",
+      "short_name": "SOS",
+      "description": "Open SOS emergency panel",
+      "url": "./index.html#sos",
+      "icons": [{ "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><text y='80' font-size='80'>🆘</text></svg>", "sizes": "96x96" }]
+    },
+    {
+      "name": "Report Incident",
+      "short_name": "Report",
+      "description": "Report a highway incident",
+      "url": "./index.html#report",
+      "icons": [{ "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><text y='80' font-size='80'>📝</text></svg>", "sizes": "96x96" }]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

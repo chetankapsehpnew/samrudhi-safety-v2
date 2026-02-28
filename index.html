@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FF6B00" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Samrudhi Safety" />
+  <meta name="description" content="Samrudhi Highway Safety — SOS, Speed, Weather, Live GPS for India's fastest expressway" />
+  <meta name="keywords" content="Samrudhi, highway safety, SOS, Mumbai Nagpur expressway" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css" />
+
+  <title>Samrudhi Safety</title>
+</head>
+<body>
+
+  <!-- ═══ SPLASH SCREEN ═══ -->
+  <div id="splash">
+    <div class="splash-logo">
+      <div class="splash-icon">🛣️</div>
+      <div class="splash-title">SAMRUDHI</div>
+      <div class="splash-sub">HIGHWAY SAFETY</div>
+    </div>
+    <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
+    <div class="splash-status" id="splashStatus">Initialising...</div>
+  </div>
+
+  <!-- ═══ ALERT TICKER ═══ -->
+  <div class="ticker-wrap" id="ticker-wrap">
+    <span class="ticker-label">⚡ LIVE</span>
+    <div class="ticker-track">
+      <div class="ticker-inner" id="tickerInner"></div>
+    </div>
+  </div>
+
+  <!-- ═══ HEADER ═══ -->
+  <header id="appHeader">
+    <div class="hd-left">
+      <div class="logo-mark">🛣️</div>
+      <div class="logo-words">
+        <span class="lw1">SAMRUDHI SAFETY</span>
+        <span class="lw2">Mumbai–Nagpur Expressway</span>
+      </div>
+    </div>
+    <div class="hd-right">
+      <div class="hd-chip" id="chipKM" style="display:none">📍 —</div>
+      <div class="hd-chip battery-chip" id="chipBattery" style="display:none"></div>
+      <div class="hd-clock" id="hdClock">--:--</div>
+    </div>
+  </header>
+
+  <!-- ═══ NETWORK BANNER ═══ -->
+  <div class="net-banner" id="netBanner" style="display:none">
+    📵 No internet — some features offline
+  </div>
+
+  <!-- ═══ MAIN APP ═══ -->
+  <main id="appMain">
+
+    <!-- ── HOME ── -->
+    <section class="page" id="pg-home">
+      <div class="trip-strip" id="tripStrip">
+        <div class="ts-left">
+          <span class="ts-icon">⏱️</span>
+          <div>
+            <div class="ts-time" id="tsTime">00:00:00</div>
+            <div class="ts-label" id="tsLabel">No active trip</div>
+          </div>
+        </div>
+        <button class="ts-btn" id="tsBtnEl" onclick="App.toggleTrip()">START</button>
+      </div>
+
+      <div class="stat-grid4">
+        <div class="sg-box" id="sgSpeed">
+          <div class="sg-val green" id="sgSpeedVal">0</div>
+          <div class="sg-lbl">km/h</div>
+          <div class="sg-sub">Speed</div>
+        </div>
+        <div class="sg-box">
+          <div class="sg-val yellow">100</div>
+          <div class="sg-lbl">km/h</div>
+          <div class="sg-sub">Limit</div>
+        </div>
+        <div class="sg-box">
+          <div class="sg-val orange" id="sgKM">—</div>
+          <div class="sg-lbl">Marker</div>
+          <div class="sg-sub">KM</div>
+        </div>
+        <div class="sg-box">
+          <div class="sg-val red">3</div>
+          <div class="sg-lbl">Ahead</div>
+          <div class="sg-sub">Alerts</div>
+        </div>
+      </div>
+
+      <div class="card" id="locCard">
+        <div class="card-hd">
+          <span class="card-title">📍 Live Location</span>
+          <span class="pill pill-live" id="gpsPill">LOCATING…</span>
+        </div>
+        <div class="loc-row">
+          <div class="loc-ico">🗺️</div>
+          <div class="loc-txt">
+            <strong id="locName">Acquiring GPS…</strong>
+            <small id="locCoords">Please enable location permission</small>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="App.shareLocation()">📤 Share</button>
+          <button class="btn-ghost" onclick="App.copyLocation()">📋 Copy</button>
+          <button class="btn-ghost" onclick="App.openInMaps()">🗺️ Maps</button>
+        </div>
+      </div>
+
+      <div class="card" id="wxCard">
+        <div class="card-hd">
+          <span class="card-title">🌤️ Live Weather</span>
+          <span class="pill" id="wxPill">LOADING</span>
+        </div>
+        <div id="wxContent"><div class="loading-row">Fetching weather…</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">🧭 Compass & Heading</span>
+          <span class="pill pill-live">SENSOR</span>
+        </div>
+        <div class="compass-wrap">
+          <canvas id="compassCanvas" width="160" height="160"></canvas>
+          <div class="compass-info">
+            <div class="ci-val" id="headingVal">—°</div>
+            <div class="ci-lbl" id="headingDir">Enable motion</div>
+            <div class="ci-note">Device orientation sensor</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SOS ── -->
+    <section class="page" id="pg-sos">
+      <div class="sos-hero">
+        <div class="sos-ring-area" id="sosRingArea">
+          <canvas id="sosRingCanvas" width="200" height="200"></canvas>
+          <button class="sos-core" id="sosCoreBtn"
+            onpointerdown="App.sosHoldStart()"
+            onpointerup="App.sosHoldEnd()"
+            onpointerleave="App.sosHoldEnd()">
+            <span class="sc-icon">🆘</span>
+            <span class="sc-label">SOS</span>
+            <span class="sc-hint">HOLD 3s</span>
+          </button>
+        </div>
+        <p class="sos-desc">Hold button 3 seconds → Emergency call + GPS location shared</p>
+      </div>
+
+      <div class="em-grid">
+        <a class="em-tile danger" href="tel:112"><span class="et-icon">🚔</span><strong>Police</strong><small>112</small></a>
+        <a class="em-tile danger" href="tel:108"><span class="et-icon">🚑</span><strong>Ambulance</strong><small>108</small></a>
+        <a class="em-tile" href="tel:101"><span class="et-icon">🚒</span><strong>Fire</strong><small>101</small></a>
+        <a class="em-tile" href="tel:1033"><span class="et-icon">🛣️</span><strong>Highway</strong><small>1033</small></a>
+        <a class="em-tile wide" href="tel:18001208040"><span class="et-icon">🏢</span><strong>MSRDC Helpline</strong><small>1800-120-8040 (Toll Free)</small></a>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">📡 Live Location</span>
+          <span class="pill pill-live">GPS ACTIVE</span>
+        </div>
+        <div class="loc-row">
+          <div class="loc-ico">📍</div>
+          <div class="loc-txt">
+            <strong id="sosLocName">Locating…</strong>
+            <small id="sosLocCoords">Shared automatically in SOS</small>
+          </div>
+        </div>
+        <button class="btn-danger" onclick="App.shareLocation()">🆘 SHARE MY LOCATION NOW</button>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">👥 My Emergency Contacts</span></div>
+        <div id="contactsList"></div>
+        <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="App.addContact()">+ Add Contact</button>
+      </div>
+    </section>
+
+    <!-- ── SPEED ── -->
+    <section class="page" id="pg-speed">
+      <div class="card" style="text-align:center">
+        <div class="card-hd">
+          <span class="card-title">🚗 Speedometer</span>
+          <span class="pill pill-live" id="speedPill">GPS SPEED</span>
+        </div>
+        <canvas id="speedCanvas" width="260" height="260" style="display:block;margin:0 auto"></canvas>
+        <div class="speed-stats">
+          <div class="ss-item"><div class="ss-val green" id="ssMax">0</div><div class="ss-lbl">Max</div></div>
+          <div class="ss-item"><div class="ss-val orange" id="ssAvg">0</div><div class="ss-lbl">Avg</div></div>
+          <div class="ss-item"><div class="ss-val blue" id="ssDist">0.0</div><div class="ss-lbl">km Trip</div></div>
+          <div class="ss-item"><div class="ss-val yellow" id="ssTime">0</div><div class="ss-lbl">min</div></div>
+        </div>
+        <div class="speed-alert" id="speedAlert">✅ Speed within safe limits</div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">📊 Speed History</span></div>
+        <canvas id="speedHistCanvas" width="100%" height="80" style="width:100%;display:block"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">🚦 Speed Zones — Samrudhi</span></div>
+        <div class="zones">
+          <div class="zone-row"><div class="zd" style="background:#00E096"></div><div class="zi"><b>Open Highway</b><span>Clear, dry conditions</span></div><div class="zv" style="color:#00E096">120</div></div>
+          <div class="zone-row"><div class="zd" style="background:#FF6B00"></div><div class="zi"><b>Normal Highway</b><span>Standard traffic</span></div><div class="zv" style="color:#FF6B00">100</div></div>
+          <div class="zone-row"><div class="zd" style="background:#FFD600"></div><div class="zi"><b>Toll / Junction</b><span>Near toll plazas</span></div><div class="zv" style="color:#FFD600">40</div></div>
+          <div class="zone-row"><div class="zd" style="background:#FF3131"></div><div class="zi"><b>Fog / Rain / Night</b><span>Poor visibility</span></div><div class="zv" style="color:#FF3131">60</div></div>
+          <div class="zone-row"><div class="zd" style="background:#8899BB"></div><div class="zi"><b>Villages / Animals</b><span>Habitation zones</span></div><div class="zv" style="color:#8899BB">30</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MAP ── -->
+    <section class="page" id="pg-map">
+      <div class="card" style="text-align:center">
+        <div class="card-hd">
+          <span class="card-title">📡 Hazard Radar</span>
+          <span class="pill pill-alert">3 AHEAD</span>
+        </div>
+        <canvas id="radarCanvas" width="240" height="240" style="display:block;margin:0 auto;border-radius:50%"></canvas>
+        <small style="color:var(--muted);font-size:.7rem;display:block;margin-top:6px">Live scan — accident hotspots on your route</small>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">🔴 Accident Hotspots</span></div>
+        <div id="hotspotList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">🏥 Nearby Facilities</span></div>
+        <div class="nearby-tabs" id="nearbyTabs">
+          <button class="ntab active" onclick="App.switchNearby('hosp',this)">🏥 Hospitals</button>
+          <button class="ntab" onclick="App.switchNearby('fuel',this)">⛽ Fuel</button>
+          <button class="ntab" onclick="App.switchNearby('rest',this)">🍽️ Rest</button>
+          <button class="ntab" onclick="App.switchNearby('police',this)">🚔 Police</button>
+        </div>
+        <div id="nearbyList"></div>
+      </div>
+    </section>
+
+    <!-- ── REPORT ── -->
+    <section class="page" id="pg-report">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">📝 Report Incident</span></div>
+
+        <label class="field-label">Incident Type</label>
+        <div class="rtype-grid" id="rtypeGrid">
+          <button class="rtype-btn active" data-type="accident" onclick="App.selType(this)"><span>🚗</span>Accident</button>
+          <button class="rtype-btn" data-type="road" onclick="App.selType(this)"><span>🚧</span>Road Damage</button>
+          <button class="rtype-btn" data-type="fog" onclick="App.selType(this)"><span>🌫️</span>Fog/Mist</button>
+          <button class="rtype-btn" data-type="animal" onclick="App.selType(this)"><span>🐄</span>Animal</button>
+          <button class="rtype-btn" data-type="breakdown" onclick="App.selType(this)"><span>🔧</span>Breakdown</button>
+          <button class="rtype-btn" data-type="flood" onclick="App.selType(this)"><span>🌊</span>Flooding</button>
+        </div>
+
+        <label class="field-label" style="margin-top:14px">KM Location</label>
+        <select class="field-select" id="rKM">
+          <option value="">Select KM marker…</option>
+          <option>KM 0 — Nagpur Start</option>
+          <option>KM 50 — Wardha</option>
+          <option>KM 100 — Amravati Zone</option>
+          <option>KM 150 — Washim</option>
+          <option>KM 180 — Nashik Region</option>
+          <option>KM 189 — Igatpuri Ghat ⚠️</option>
+          <option>KM 240 — Shirdi</option>
+          <option>KM 245 — Shirdi Fog Zone 🌫️</option>
+          <option>KM 312 — Ghoti Flyover ⚠️</option>
+          <option>KM 421 — Aurangabad East 🐄</option>
+          <option>KM 520 — Pune End</option>
+        </select>
+
+        <label class="field-label" style="margin-top:14px">Severity</label>
+        <div class="sev-row">
+          <button class="sev-btn active sev-minor" onclick="App.selSev(this,'minor')">🟡 Minor</button>
+          <button class="sev-btn sev-mod" onclick="App.selSev(this,'mod')">🟠 Moderate</button>
+          <button class="sev-btn sev-sev" onclick="App.selSev(this,'severe')">🔴 Severe</button>
+        </div>
+
+        <label class="field-label" style="margin-top:14px">Description</label>
+        <textarea class="field-ta" id="rDesc" rows="3" placeholder="Describe what you see… vehicles involved, lane blocked, etc."></textarea>
+
+        <button class="btn-primary" style="width:100%;margin-top:6px;font-size:1rem;padding:14px" onclick="App.submitReport()">
+          📤 SUBMIT TO HIGHWAY AUTHORITIES
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">📻 Live Incident Feed</span>
+          <span class="pill pill-live" id="feedCount">0 reports</span>
+        </div>
+        <div id="reportFeed"></div>
+      </div>
+    </section>
+
+    <!-- ── TIPS ── -->
+    <section class="page" id="pg-tips">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">💡 Safety Guide</span></div>
+        <div class="tcat-row" id="tcatRow">
+          <button class="tcat active" onclick="App.filterTips('all',this)">All</button>
+          <button class="tcat" onclick="App.filterTips('driving',this)">Driving</button>
+          <button class="tcat" onclick="App.filterTips('emergency',this)">Emergency</button>
+          <button class="tcat" onclick="App.filterTips('night',this)">Night</button>
+          <button class="tcat" onclick="App.filterTips('weather',this)">Weather</button>
+          <button class="tcat" onclick="App.filterTips('vehicle',this)">Vehicle</button>
+        </div>
+        <div id="tipsList"></div>
+      </div>
+    </section>
+
+    <!-- ── SETTINGS ── -->
+    <section class="page" id="pg-settings">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">⚙️ App Settings</span></div>
+
+        <div class="setting-row">
+          <div class="set-info"><strong>Speed Alerts</strong><small>Vibrate when over limit</small></div>
+          <label class="toggle"><input type="checkbox" id="setSpeedAlert" checked onchange="App.saveSetting('speedAlert',this.checked)"><span class="tog-slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="set-info"><strong>SOS Auto Location</strong><small>Share GPS on SOS trigger</small></div>
+          <label class="toggle"><input type="checkbox" id="setAutoLoc" checked onchange="App.saveSetting('autoLoc',this.checked)"><span class="tog-slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="set-info"><strong>Keep Screen On</strong><small>WakeLock while driving</small></div>
+          <label class="toggle"><input type="checkbox" id="setWakeLock" checked onchange="App.saveSetting('wakeLock',this.checked)"><span class="tog-slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="set-info"><strong>Night Mode</strong><small>Dark red tint for night driving</small></div>
+          <label class="toggle"><input type="checkbox" id="setNightMode" onchange="App.toggleNightMode(this.checked)"><span class="tog-slider"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">📱 Device Info</span></div>
+        <div id="deviceInfo"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">🌐 App Info</span></div>
+        <div class="info-list">
+          <div class="il-row"><span>App Version</span><strong>3.0.0</strong></div>
+          <div class="il-row"><span>Highway</span><strong>Samrudhi Mahamarg (NH-753E)</strong></div>
+          <div class="il-row"><span>Length</span><strong>701 km (Nagpur ↔ Pune)</strong></div>
+          <div class="il-row"><span>Speed Limit</span><strong>120 km/h max</strong></div>
+          <div class="il-row"><span>MSRDC Helpline</span><strong>1033</strong></div>
+          <div class="il-row"><span>PWA</span><strong id="pwaStatus">Checking…</strong></div>
+          <div class="il-row"><span>Offline</span><strong id="offlineStatus">Checking…</strong></div>
+        </div>
+        <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="App.installPWA()">📲 Install App on Phone</button>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">🔒 Privacy</span></div>
+        <p style="font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:12px">
+          Location data is used only for navigation and SOS. No personal data is stored on servers. All data stays on your device. Weather is fetched from Open-Meteo (free, anonymous API).
+        </p>
+        <button class="btn-ghost" style="width:100%" onclick="App.clearData()">🗑️ Clear All App Data</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══ BOTTOM NAV ═══ -->
+  <nav id="appNav">
+    <button class="nav-btn active" onclick="App.go('home',this)"><span>🏠</span><small>Home</small></button>
+    <button class="nav-btn" onclick="App.go('sos',this)"><span>🆘</span><small>SOS</small></button>
+    <button class="nav-btn" onclick="App.go('speed',this)"><span>🚗</span><small>Speed</small></button>
+    <button class="nav-btn" onclick="App.go('map',this)"><span>🗺️</span><small>Map</small></button>
+    <button class="nav-btn" onclick="App.go('report',this)"><span>📝</span><small>Report</small></button>
+    <button class="nav-btn" onclick="App.go('tips',this)"><span>💡</span><small>Tips</small></button>
+    <button class="nav-btn" onclick="App.go('settings',this)"><span>⚙️</span><small>Settings</small></button>
+  </nav>
+
+  <!-- ═══ FLOATING SOS ═══ -->
+  <button id="sosFab"
+    onpointerdown="App.sosHoldStart()"
+    onpointerup="App.sosHoldEnd()"
+    onpointerleave="App.sosHoldEnd()">
+    🆘
+  </button>
+
+  <!-- ═══ MODALS ═══ -->
+  <div class="modal-overlay" id="modalCountdown">
+    <div class="modal-box modal-danger">
+      <div class="modal-icon">🚨</div>
+      <div class="modal-title" style="color:var(--danger)">EMERGENCY SOS</div>
+      <div class="cd-num" id="cdNum">3</div>
+      <div style="font-size:.8rem;color:var(--muted);margin:6px 0 16px">Sharing location & calling 112…</div>
+      <button class="btn-ghost" onclick="App.cancelSOS()">CANCEL</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalSuccess">
+    <div class="modal-box">
+      <div class="modal-icon" id="mSuccIco">✅</div>
+      <div class="modal-title" id="mSuccTitle"></div>
+      <div class="modal-body" id="mSuccBody"></div>
+      <button class="btn-primary" onclick="App.closeModal('modalSuccess')">OK</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalAddContact">
+    <div class="modal-box">
+      <div class="modal-title">➕ Add Emergency Contact</div>
+      <input class="field-select" id="cName" placeholder="Contact Name" style="margin-bottom:10px" />
+      <input class="field-select" id="cPhone" placeholder="Phone Number (e.g. 9876543210)" type="tel" />
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn-primary" onclick="App.saveContact()">Save</button>
+        <button class="btn-ghost" onclick="App.closeModal('modalAddContact')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TOAST ═══ -->
+  <div id="toast"></div>
+
+  <!-- Night mode overlay -->
+  <div id="nightOverlay"></div>
+
+  <!-- JS -->
+  <script src="app.js"></script>
+</body>
+</html>
